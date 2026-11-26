@@ -521,15 +521,24 @@ content:
         label: Oferta de bolsos (Black Friday 2x1)
         type: object
         description: >-
-          El cartel grande de arriba en la portada y en Bolsos, y el 2x1 en todos los
+          El cartel grande de arriba en la portada, en Bolsos y en Accesorios (con el
+          2x1 de bolsos y el 3x2 de accesorios), y el 2x1 en todos los
           bolsos disponibles (en las fichas y en el pedido). Para quitar la oferta
           entera, desmarca «Mostrar».
         fields:
           - { name: mostrar, label: Mostrar (y aplicar el 2x1), type: boolean }
           - { name: titulo, label: Título, type: string, description: 'Ejemplo: Black Friday.' }
-          - { name: oferta, label: Oferta en grande, type: string, description: 'Ejemplo: 2x1. Solo es el texto; el descuento siempre es un 2x1.' }
-          - { name: texto, label: Texto debajo, type: string }
-          - { name: boton, label: Texto del botón, type: string }
+          - { name: oferta, label: 'Bolsos: oferta en grande', type: string, description: 'Ejemplo: 2 x 1. Solo es el texto; el descuento siempre es un 2x1.' }
+          - { name: texto, label: 'Bolsos: texto debajo', type: string }
+          - { name: boton, label: 'Bolsos: texto del botón', type: string }
+          - name: ofertaAccesorios
+            label: 'Accesorios: oferta en grande'
+            type: string
+            description: >-
+              Ejemplo: 3 x 2. Solo sale si hay algún accesorio a la venta con «3x2»
+              marcado; el descuento lo pone esa casilla de cada accesorio.
+          - { name: textoAccesorios, label: 'Accesorios: texto debajo', type: string }
+          - { name: botonAccesorios, label: 'Accesorios: texto del botón', type: string }
       - name: aviso
         label: Aviso de arriba (banner)
         type: object

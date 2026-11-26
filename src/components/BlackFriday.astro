@@ -1,41 +1,66 @@
 ---
 /**
- * El cartel grande del Black Friday: lo primero que se ve al entrar en la portada y en
- * Bolsos. Se enciende y apaga desde Pages CMS («Oferta de bolsos (Black Friday 2x1)»),
- * y con él el 2x1 de todos los bolsos en las fichas y en el pedido.
+ * El cartel grande del Black Friday: lo primero que se ve al entrar en la portada, en
+ * Bolsos y en Accesorios. Enseña las dos ofertas a la vez: el 2 x 1 de bolsos y el
+ * 3 x 2 de accesorios. Se enciende y apaga desde Pages CMS («Oferta de bolsos (Black
+ * Friday 2x1)»), y con él el 2x1 de todos los bolsos en las fichas y en el pedido.
+ *
+ * El 3 x 2 solo sale si hay algún accesorio a la venta con la casilla «3x2» marcada:
+ * el cartel no promete una oferta que el carrito no vaya a aplicar.
  *
  * Sobre el mismo gris casi negro de la barra y el pie, para que se lea como parte de
  * la web y no como un anuncio pegado encima.
  */
+import { getCollection } from 'astro:content';
 import site from '../data/site.json';
 
 interface Props {
-  /** A dónde lleva el botón. Sin él (en la propia página de bolsos), no sale botón. */
-  href?: string;
+  /** En qué página está: el botón que lleva a ella misma no sale. */
+  pagina?: 'bolsos' | 'accesorios';
 }
 
-const { href } = Astro.props;
+const { pagina } = Astro.props;
 const bf = site.blackFriday;
+
+const hayTresPorDos = (await getCollection('accesorios')).some(
+  (a) => a.data.tresPorDos && a.data.estado !== 'vendido',
+);
+
+const ofertas = [
+  { id: 'bolsos', oferta: bf.oferta, texto: bf.texto, boton: bf.boton, href: '/bolsos' },
+  ...(hayTresPorDos && bf.ofertaAccesorios?.trim()
+    ? [
+        {
+          id: 'accesorios',
+          oferta: bf.ofertaAccesorios,
+          texto: bf.textoAccesorios,
+          boton: bf.botonAccesorios,
+          href: '/accesorios',
+        },
+      ]
+    : []),
+];
 ---
 
 {
   bf.mostrar && (
     <section class="bf" aria-labelledby="bf-titulo">
       <div class="bf-dentro">
-        <p id="bf-titulo" class="bf-titulo">{bf.titulo}</p>
-        <p class="bf-oferta" aria-hidden="true">
-          {bf.oferta}
-        </p>
-        <p class="bf-texto">
-          <span class="sr-only">{bf.oferta}. </span>
-          {bf.texto}
-        </p>
-        {href && bf.boton?.trim() && (
-          <a href={href} class="boton boton-claro bf-boton">
-            {bf.boton}
-            <span aria-hidden="true"> →</span>
-          </a>
-        )}
+        <h2 id="bf-titulo" class="bf-titulo">{bf.titulo}</h2>
+        <ul class:list={['bf-ofertas', ofertas.length > 1 && 'bf-dos']}>
+          {ofertas.map((o, i) => (
+            <li class="bf-oferta" style={`--retraso:${120 + i * 120}ms`}>
+              <p class="bf-numero">{o.oferta}</p>
+              <p class="bf-texto">{o.texto}</p>
+              {pagina !== o.id && o.boton?.trim() && (
+                <a href={o.href} class="boton boton-claro bf-boton">
+                  {o.boton}
+                  <span aria-hidden="true"> →</span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
@@ -50,11 +75,8 @@ const bf = site.blackFriday;
     overflow: hidden;
   }
   .bf-dentro {
-    max-width: 60rem;
+    max-width: 72rem;
     margin-inline: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
   }
   .bf-titulo {
     font-family: var(--font-display);
@@ -62,26 +84,61 @@ const bf = site.blackFriday;
     line-height: 1;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    animation: entrar 700ms var(--ease-salida, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    animation: entrar 700ms var(--ease-salida) both;
+  }
+  .bf-ofertas {
+    list-style: none;
+    margin-top: clamp(1rem, 3vw, 2rem);
+    display: grid;
+    gap: 2.5rem;
   }
   .bf-oferta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: entrar 800ms var(--retraso) var(--ease-salida) both;
+  }
+  .bf-numero {
     font-family: var(--font-display);
-    font-size: clamp(7rem, 34vw, 16rem);
-    line-height: 0.9;
-    margin-top: 0.1em;
-    animation: entrar 800ms 120ms var(--ease-salida, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    font-size: clamp(6rem, 30vw, 14rem);
+    line-height: 0.95;
+    white-space: nowrap;
+    word-spacing: 0.08em;
+  }
+  /* Con dos ofertas: en el móvil una debajo de otra, más pequeñas; en grande, lado a lado. */
+  .bf-dos .bf-numero {
+    font-size: clamp(5rem, 24vw, 11rem);
+  }
+  .bf-dos .bf-oferta + .bf-oferta {
+    border-top: 1px solid color-mix(in srgb, var(--color-paper) 20%, transparent);
+    padding-top: 2.5rem;
+  }
+  @media (min-width: 768px) {
+    .bf-dos {
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .bf-dos .bf-numero {
+      font-size: clamp(5rem, 13vw, 11rem);
+    }
+    .bf-dos .bf-oferta {
+      padding-inline: 2rem;
+    }
+    .bf-dos .bf-oferta + .bf-oferta {
+      border-top: 0;
+      padding-top: 0;
+      border-left: 1px solid color-mix(in srgb, var(--color-paper) 20%, transparent);
+    }
   }
   .bf-texto {
-    margin-top: 1.25rem;
-    max-width: 34ch;
-    font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+    margin-top: 1rem;
+    max-width: 30ch;
+    font-size: clamp(1.05rem, 2.4vw, 1.3rem);
     line-height: 1.4;
     color: color-mix(in srgb, var(--color-paper) 85%, transparent);
-    animation: entrar 800ms 240ms var(--ease-salida, cubic-bezier(0.16, 1, 0.3, 1)) both;
   }
   .bf-boton {
-    margin-top: 1.75rem;
-    animation: entrar 800ms 320ms var(--ease-salida, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    margin-top: 1.5rem;
   }
   .bf-boton:focus-visible {
     outline-color: var(--color-paper);

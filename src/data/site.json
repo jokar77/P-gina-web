@@ -8,9 +8,12 @@
   "blackFriday": {
     "mostrar": true,
     "titulo": "Black Friday",
-    "oferta": "2x1",
+    "oferta": "2 x 1",
     "texto": "En todos los bolsos. Llévate dos y el más barato te sale gratis.",
-    "boton": "Ver bolsos"
+    "boton": "Ver bolsos",
+    "ofertaAccesorios": "3 x 2",
+    "textoAccesorios": "En accesorios. Llévate tres y el más barato te sale gratis.",
+    "botonAccesorios": "Ver accesorios"
   },
   "aviso": {
     "mostrar": false,
