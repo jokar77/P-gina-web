@@ -517,6 +517,19 @@ content:
         label: Frase de la portada
         type: text
         description: La línea que va debajo del nombre, en la primera pantalla.
+      - name: blackFriday
+        label: Oferta de bolsos (Black Friday 2x1)
+        type: object
+        description: >-
+          El cartel grande de arriba en la portada y en Bolsos, y el 2x1 en todos los
+          bolsos disponibles (en las fichas y en el pedido). Para quitar la oferta
+          entera, desmarca «Mostrar».
+        fields:
+          - { name: mostrar, label: Mostrar (y aplicar el 2x1), type: boolean }
+          - { name: titulo, label: Título, type: string, description: 'Ejemplo: Black Friday.' }
+          - { name: oferta, label: Oferta en grande, type: string, description: 'Ejemplo: 2x1. Solo es el texto; el descuento siempre es un 2x1.' }
+          - { name: texto, label: Texto debajo, type: string }
+          - { name: boton, label: Texto del botón, type: string }
       - name: aviso
         label: Aviso de arriba (banner)
         type: object

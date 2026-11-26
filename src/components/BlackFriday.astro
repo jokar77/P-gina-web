@@ -1,0 +1,95 @@
+---
+/**
+ * El cartel grande del Black Friday: lo primero que se ve al entrar en la portada y en
+ * Bolsos. Se enciende y apaga desde Pages CMS («Oferta de bolsos (Black Friday 2x1)»),
+ * y con él el 2x1 de todos los bolsos en las fichas y en el pedido.
+ *
+ * Sobre el mismo gris casi negro de la barra y el pie, para que se lea como parte de
+ * la web y no como un anuncio pegado encima.
+ */
+import site from '../data/site.json';
+
+interface Props {
+  /** A dónde lleva el botón. Sin él (en la propia página de bolsos), no sale botón. */
+  href?: string;
+}
+
+const { href } = Astro.props;
+const bf = site.blackFriday;
+---
+
+{
+  bf.mostrar && (
+    <section class="bf" aria-labelledby="bf-titulo">
+      <div class="bf-dentro">
+        <p id="bf-titulo" class="bf-titulo">{bf.titulo}</p>
+        <p class="bf-oferta" aria-hidden="true">
+          {bf.oferta}
+        </p>
+        <p class="bf-texto">
+          <span class="sr-only">{bf.oferta}. </span>
+          {bf.texto}
+        </p>
+        {href && bf.boton?.trim() && (
+          <a href={href} class="boton boton-claro bf-boton">
+            {bf.boton}
+            <span aria-hidden="true"> →</span>
+          </a>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .bf {
+    background-color: var(--color-deep);
+    color: var(--color-paper);
+    padding: clamp(2.5rem, 7vw, 4.5rem) 1.25rem clamp(2.75rem, 7vw, 5rem);
+    text-align: center;
+    overflow: hidden;
+  }
+  .bf-dentro {
+    max-width: 60rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .bf-titulo {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 10vw, 5.5rem);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    animation: entrar 700ms var(--ease-salida, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  }
+  .bf-oferta {
+    font-family: var(--font-display);
+    font-size: clamp(7rem, 34vw, 16rem);
+    line-height: 0.9;
+    margin-top: 0.1em;
+    animation: entrar 800ms 120ms var(--ease-salida, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  }
+  .bf-texto {
+    margin-top: 1.25rem;
+    max-width: 34ch;
+    font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--color-paper) 85%, transparent);
+    animation: entrar 800ms 240ms var(--ease-salida, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  }
+  .bf-boton {
+    margin-top: 1.75rem;
+    animation: entrar 800ms 320ms var(--ease-salida, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  }
+  .bf-boton:focus-visible {
+    outline-color: var(--color-paper);
+  }
+  @keyframes entrar {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+</style>

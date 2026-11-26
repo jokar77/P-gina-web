@@ -28,12 +28,16 @@ const vendido = d.estado === 'vendido';
 
 const og = await getImage({ src: d.foto, width: 1200, format: 'jpeg' });
 
+/** Black Friday: 2x1 en todos los bolsos que se pueden comprar. Se enciende desde Pages CMS. */
+const dosPorUno = site.blackFriday.mostrar && !vendido;
+
 const linea = {
   id: bolso.id,
   nombre: d.nombre,
   precio: d.precio,
   detalle: `${d.material} · ${medidas(d.ancho, d.alto)}`,
   url: `/bolsos/${bolso.id}`,
+  ...(dosPorUno ? { tresPorDos: 'bolsos' } : {}),
 };
 
 /**
@@ -100,9 +104,17 @@ const jsonLd = [
         <div class="lg:sticky lg:top-24">
           <h1 class="font-display text-[clamp(2.25rem,6vw,3.5rem)]">{d.nombre}</h1>
 
-          <p class="mt-3 font-display text-2xl">
+          <p class="mt-3 flex items-center gap-3 font-display text-2xl">
             {vendido ? 'Vendido' : precio(d.precio)}
+            {dosPorUno && <span class="etiqueta-oferta">2x1</span>}
           </p>
+          {
+            dosPorUno && (
+              <p class="mt-2 max-w-[46ch] text-[15px] font-semibold">
+                {site.blackFriday.titulo}: 2x1 en todos los bolsos. Añade otro y el más barato te sale gratis.
+              </p>
+            )
+          }
 
           {d.nota && <p class="mt-3 max-w-[46ch] text-[15px] text-ink-soft">{d.nota}</p>}
 

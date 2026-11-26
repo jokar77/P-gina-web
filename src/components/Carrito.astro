@@ -123,6 +123,7 @@
     anadir,
     contiene,
     descuento,
+    etiquetaDescuento,
     leer,
     quitar,
     soloConsultas,
@@ -217,7 +218,10 @@
 
     if (marcaSubtotal) marcaSubtotal.textContent = precio(total());
     const ahorro = descuento();
-    if (filaOferta) filaOferta.hidden = ahorro === 0;
+    if (filaOferta) {
+      filaOferta.hidden = ahorro === 0;
+      filaOferta.textContent = etiquetaDescuento();
+    }
     if (marcaOferta) {
       marcaOferta.hidden = ahorro === 0;
       marcaOferta.textContent = `−${precio(ahorro)}`;

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
+import BlackFriday from '../../components/BlackFriday.astro';
 import Coleccion from '../../components/Coleccion.astro';
 import Configurador from '../../components/Configurador.astro';
 import Layout from '../../layouts/Layout.astro';
@@ -27,6 +28,7 @@ const jsonLd = [
   imagenAlt={fotosPortones.bolsosAlt || 'Bolsos de ganchillo.'}
   jsonLd={jsonLd}
 >
+  <BlackFriday />
   <Coleccion />
   <Configurador />
 </Layout>

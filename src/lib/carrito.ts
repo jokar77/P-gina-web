@@ -30,9 +30,11 @@ export interface Linea {
    */
   consultar?: boolean;
   /**
-   * Pieza en 3x2: las líneas con el mismo valor (hoy, «accesorios») cuentan juntas,
-   * aunque sean piezas, colores o formatos distintos, y de cada tres la más barata sale
-   * gratis.
+   * Pieza en oferta: las líneas con el mismo valor cuentan juntas, aunque sean piezas,
+   * colores o formatos distintos. «accesorios» es un 3x2 (de cada tres, la más barata
+   * sale gratis); «bolsos», el 2x1 del Black Friday (de cada dos, la más barata gratis).
+   * Ver `CADA_CUANTAS`. El nombre del campo se queda como está para no romper los
+   * pedidos que ya hay guardados en el navegador de la gente.
    */
   tresPorDos?: string;
 }
@@ -83,23 +85,40 @@ export const total = () => memoria.reduce((suma, l) => suma + l.precio, 0);
 export const llevaAccesorios = () =>
   memoria.some((l) => l.id.startsWith('accesorio-') || l.tresPorDos === 'accesorios');
 
-/** Cuántas líneas del pedido entran ya en un mismo 3x2. */
+/** De cada cuántas piezas de un grupo sale una gratis. Sin entrada, 3 (un 3x2). */
+const CADA_CUANTAS: Record<string, number> = { bolsos: 2 };
+export const cadaCuantas = (grupo: string) => CADA_CUANTAS[grupo] ?? 3;
+
+/** Cómo se llama la oferta de un grupo: «2x1», «3x2»… */
+export const nombreOferta = (grupo: string) => `${cadaCuantas(grupo)}x${cadaCuantas(grupo) - 1}`;
+
+/** Cuántas líneas del pedido entran ya en una misma oferta. */
 export const cuantasTresPorDos = (grupo: string) =>
   memoria.filter((l) => l.tresPorDos === grupo).length;
 
-/** Lo que se ahorra con el 3x2: de cada tres del mismo grupo, las más baratas. */
-export const descuento = () => {
+/** Lo que se ahorra en cada oferta: de cada N del mismo grupo, las más baratas. */
+const ahorros = () => {
   const grupos = new Map<string, number[]>();
   for (const l of memoria) {
     if (!l.tresPorDos || l.consultar) continue;
     grupos.set(l.tresPorDos, [...(grupos.get(l.tresPorDos) ?? []), l.precio]);
   }
-  let ahorro = 0;
-  for (const precios of grupos.values()) {
-    const gratis = Math.floor(precios.length / 3);
-    ahorro += precios.sort((a, b) => a - b).slice(0, gratis).reduce((s, p) => s + p, 0);
+  const resultado = new Map<string, number>();
+  for (const [grupo, precios] of grupos) {
+    const gratis = Math.floor(precios.length / cadaCuantas(grupo));
+    const ahorro = precios.sort((a, b) => a - b).slice(0, gratis).reduce((s, p) => s + p, 0);
+    if (ahorro > 0) resultado.set(grupo, ahorro);
   }
-  return ahorro;
+  return resultado;
+};
+
+/** Lo que se ahorra en total con las ofertas. */
+export const descuento = () => [...ahorros().values()].reduce((s, a) => s + a, 0);
+
+/** La etiqueta de la fila del descuento: «Oferta 2x1», «Oferta 2x1 + 3x2»… */
+export const etiquetaDescuento = () => {
+  const nombres = [...new Set([...ahorros().keys()].map(nombreOferta))];
+  return nombres.length ? `Oferta ${nombres.join(' + ')}` : 'Oferta';
 };
 
 /** ¿Algún precio del pedido es orientativo? Entonces el total también lo es. */

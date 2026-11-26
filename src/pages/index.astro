@@ -1,5 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
+import BlackFriday from '../components/BlackFriday.astro';
 import Intro from '../components/Intro.astro';
 import Portada from '../components/Portada.astro';
 import FranjaAccesorios from '../components/FranjaAccesorios.astro';
@@ -27,6 +28,7 @@ const og = await getImage({ src: compartir, width: 1200, format: 'jpeg' });
   imagenAlt={`${site.marca}. ${site.frasePortada}`}
 >
   <Intro />
+  <BlackFriday href="/bolsos" />
   <Portada />
   <FranjaAccesorios />
   <Sociales />
