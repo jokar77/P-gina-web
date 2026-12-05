@@ -1,7 +1,7 @@
 ---
 nombre: Scarlett
 precio: 25
-estado: disponible
+estado: vendido
 fecha: 2026-09-08
 nota: Bolso con asa de mano, tres hibiscos cosidos a mano y tarjetero a juego.
 color: rojo
