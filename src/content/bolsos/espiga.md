@@ -1,7 +1,7 @@
 ---
 nombre: Plata
 precio: 40
-estado: disponible
+estado: vendido
 fecha: 2026-09-08
 nota: Bolso con cierre y forro interior, muy espacioso.
 color: gris
