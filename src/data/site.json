@@ -6,7 +6,7 @@
   "youtube": "https://youtube.com/@sakinaplatero?si=n-q3_SyEZxu5qVBb",
   "frasePortada": "Piezas únicas, hechas a mano.",
   "blackFriday": {
-    "mostrar": true,
+    "mostrar": false,
     "titulo": "Black Friday",
     "oferta": "2 x 1",
     "texto": "En todos los bolsos. Llévate dos y el más barato te sale gratis.",
