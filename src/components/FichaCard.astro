@@ -34,7 +34,7 @@ const etiquetaPrecio =
 
 <article data-pieza data-color={color} data-estado={estado} data-precio={precioNum} data-fecha={fecha?.getTime()}>
   <a href={href} class="group block no-underline">
-    <div class="relative overflow-hidden rounded-[var(--radio-foto)] bg-paper">
+    <div class:list={['relative overflow-hidden rounded-[var(--radio-foto)] bg-paper', estado === 'vendido' && 'vendida']}>
       <Image
         src={foto}
         alt={alt}
@@ -44,17 +44,16 @@ const etiquetaPrecio =
         loading={cargaDiferida ? 'lazy' : 'eager'}
       />
       {/*
-        Una etiqueta, no un velo: la foto sigue viéndose tan bien como cualquier otra
-        —es trabajo suyo, no hay motivo para deslucirla—, y lo que cambia es que ya no
-        se puede comprar, no cómo se ve. Solo aquí, en la rejilla, que es donde hace
-        falta distinguir de un vistazo qué sigue disponible sin leer el precio de cada
-        una; en la ficha de la propia pieza no hace falta, así que esta etiqueta no
-        vive en Galeria.astro ni en las páginas de ficha.
+        Vendida: la foto en gris, con un velo encima, y «VENDIDO» grande y
+        transparente en diagonal, de abajo a la izquierda a arriba a la derecha. Así,
+        en la rejilla, se distingue de un vistazo qué sigue disponible sin leer el
+        precio de cada una. Solo aquí: en la ficha de la propia pieza la foto se ve
+        normal, porque es trabajo suyo y ahí sí se quiere ver bien.
       */}
       {
         estado === 'vendido' && (
-          <span class="absolute top-3 left-3 rounded-[5px] bg-deep px-2.5 py-1 text-[12px] tracking-wide text-paper">
-            Vendido
+          <span class="velo-vendido" aria-hidden="true">
+            <span class="sello-vendido">Vendido</span>
           </span>
         )
       }
@@ -70,3 +69,38 @@ const etiquetaPrecio =
     </div>
   </a>
 </article>
+
+<style>
+  /* La foto, casi sin color y un poco apagada. */
+  .vendida :global(img) {
+    filter: grayscale(0.9) brightness(0.92) contrast(0.9);
+  }
+  .velo-vendido {
+    position: absolute;
+    inset: 0;
+    background-color: color-mix(in srgb, var(--color-paper) 45%, transparent);
+    /* Para medir el sello en proporción al ancho de la foto. */
+    container-type: inline-size;
+    pointer-events: none;
+  }
+  /*
+   * En diagonal de abajo a la izquierda a arriba a la derecha: la foto es 3:4, así que
+   * la diagonal sube atan(4/3) ≈ 53°.
+   */
+  .sello-vendido {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-53.13deg);
+    font-family: var(--font-display);
+    font-size: 22cqw;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    /* Oscuro y transparente: casi todas las fotos son sobre sábana clara; el borde
+       claro lo despega cuando cae sobre un bolso oscuro. */
+    color: color-mix(in srgb, var(--color-deep) 42%, transparent);
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--color-paper) 55%, transparent);
+  }
+</style>
