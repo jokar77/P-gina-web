@@ -44,7 +44,7 @@ const etiquetaPrecio =
         loading={cargaDiferida ? 'lazy' : 'eager'}
       />
       {/*
-        Vendida: la foto en gris, con un velo encima, y «VENDIDO» grande y
+        Vendida: la foto con un filtro gris suave y un velo encima, y «VENDIDO» grande y
         transparente en diagonal, de abajo a la izquierda a arriba a la derecha. Así,
         en la rejilla, se distingue de un vistazo qué sigue disponible sin leer el
         precio de cada una. Solo aquí: en la ficha de la propia pieza la foto se ve
@@ -71,14 +71,14 @@ const etiquetaPrecio =
 </article>
 
 <style>
-  /* La foto, casi sin color y un poco apagada. */
+  /* La foto, con su color pero algo apagada: un filtro gris suave, no blanco y negro. */
   .vendida :global(img) {
-    filter: grayscale(0.9) brightness(0.92) contrast(0.9);
+    filter: grayscale(0.35) contrast(0.92);
   }
   .velo-vendido {
     position: absolute;
     inset: 0;
-    background-color: color-mix(in srgb, var(--color-paper) 45%, transparent);
+    background-color: color-mix(in srgb, var(--color-paper) 30%, transparent);
     /* Para medir el sello en proporción al ancho de la foto. */
     container-type: inline-size;
     pointer-events: none;
