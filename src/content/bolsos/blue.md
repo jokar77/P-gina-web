@@ -1,7 +1,7 @@
 ---
 nombre: Blue
 precio: 15
-estado: disponible
+estado: vendido
 fecha: 2026-09-25
 nota: Doble asa con 4 arandelas.
 color: azul
